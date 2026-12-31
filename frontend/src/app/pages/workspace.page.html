@@ -1,0 +1,98 @@
+<div class="cols" [class.reading]="noteId() !== undefined" [class.with-links]="inlineLinks()">
+  <!-- The notes in the chosen place -->
+  <section class="list" aria-label="Notes">
+    <div class="list-head">
+      <h1 class="truncate" [title]="listTitle()">{{ listTitle() }}</h1>
+      @if (total() !== null) { <span class="num muted">{{ total()!.toLocaleString() }}</span> }
+      <span class="tools">
+        @if (folder() && store.canEdit()) {
+          <app-menu label="Change this folder" [tip]="true" buttonClass="tool">
+            <svg trigger class="icon"><use href="#i-more" /></svg>
+            <button type="button" (click)="store.newFolder(folder()!.id)"><svg class="icon"><use href="#i-folder-plus" /></svg>New folder inside</button>
+            <button type="button" (click)="store.renameFolder(folder()!.id)"><svg class="icon"><use href="#i-pen" /></svg>Rename folder</button>
+            <button type="button" (click)="store.moveFolder(folder()!.id)"><svg class="icon"><use href="#i-move" /></svg>Move folder</button>
+            <hr />
+            <button type="button" class="text-risk" (click)="store.deleteFolder(folder()!.id)"><svg class="icon"><use href="#i-trash" /></svg>Delete folder</button>
+          </app-menu>
+        }
+        <app-menu #filters kind="panel" width="20rem" label="Filter notes" [tip]="true" [buttonClass]="active().length ? 'tool on' : 'tool'">
+          <svg trigger class="icon"><use href="#i-filter" /></svg>
+          <div class="filters">
+            <h2>Show</h2>
+            <div class="track" appGlide role="group" aria-label="Which notes">
+              @for (s of shows; track s.id) { <button type="button" [class.on]="show() === s.id" [attr.aria-pressed]="show() === s.id" (click)="setShow(s.id)">{{ s.label }}</button> }
+            </div>
+            <h2>Edited</h2>
+            <div class="track" appGlide role="group" aria-label="When they were edited">
+              @for (a of ages; track a.days) { <button type="button" [class.on]="days() === a.days" [attr.aria-pressed]="days() === a.days" (click)="days.set(a.days)">{{ a.label }}</button> }
+            </div>
+            @if (store.tags().length) {
+              <h2>Tag</h2>
+              <app-options noun="a tag" [options]="tagOptions()" [value]="'' + (tagId() ?? '')" (pick)="toggleTag(+$event)" />
+            }
+          </div>
+        </app-menu>
+      </span>
+    </div>
+    @if (active().length) {
+      <div class="active">
+        @for (a of active(); track a.label) { <button type="button" class="btn btn-sm" [attr.aria-label]="'Remove filter ' + a.label" (click)="a.clear()"><span class="truncate">{{ a.label }}</span><svg class="icon"><use href="#i-x" /></svg></button> }
+      </div>
+    }
+    <div class="scroll">
+      @if (total() === null) { <app-bones [rows]="6" height="4.25rem" /> }
+      <ul>
+        @for (n of list(); track n.id) {
+          <li>
+            <button type="button" class="note" [class.on]="n.id === noteId()" [attr.aria-current]="n.id === noteId()" (click)="go(n.id)">
+              <span class="line"><strong class="truncate" [title]="titleOf(n)">{{ titleOf(n) }}</strong><time>{{ n.updatedAt | when }}</time></span>
+              <span class="line sub"><span class="truncate">{{ (n.snippet | plain) || 'Empty note' }}</span>
+                @if (n.isPublic) { <svg class="icon" aria-label="Public"><use href="#i-globe" /></svg> }
+                @if (n.isPinned) { <svg class="icon" aria-label="Pinned"><use href="#i-pin" /></svg> }
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+      @if (total() === 0) {
+        <div class="none">
+          @if (active().length) { <p>No notes match these filters.</p><button type="button" class="btn btn-sm" (click)="clearFilters()">Clear filters</button> }
+          @else if (folder()) { <p>This folder is empty.{{ store.canEdit() ? ' New notes go in here while it is open.' : '' }}</p> }
+          @else { <p>Notes in this workspace show here.</p> }
+        </div>
+      }
+      @if (total() !== null && list().length < total()!) { <button type="button" class="btn w-100 more" [attr.aria-busy]="loadingMore()" (click)="loadMore()">Show more ({{ (total()! - list().length).toLocaleString() }} left)</button> }
+    </div>
+  </section>
+
+  <!-- The open note -->
+  <section class="center" aria-label="Note">
+    @if (store.workspace()?.isArchived) { <p class="callout archived"><span>This workspace is archived. You can read its notes, but not change them.</span></p> }
+    @if (noteError()) {
+      <div class="empty"><h2>This note cannot be opened</h2><p>{{ noteError() }}</p><button type="button" class="btn" (click)="go(undefined)">Back to the list</button></div>
+    } @else if (note(); as n) {
+      <app-markdown-editor [note]="n" [folders]="store.flatFolders()" [allTags]="store.tags()" [canEdit]="store.canEdit()" [isOwner]="store.canEdit() && store.isOwner()" [linksOpen]="showLinks()" [fresh]="fresh() === n.id"
+        (back)="go(undefined)" (toggleLinks)="toggleLinks()" (changed)="onNoteChanged($event)" (shown)="showNote($event)" (tagCreated)="store.reloadTags()" (history)="openHistory()" (trash)="trash()" (openTitle)="openTitle($event)" />
+    } @else if (noteId() !== undefined || total() === null) {
+      <div class="bones ghost" role="status" aria-label="Opening the note"><span class="bone big"></span><span class="bone line w40"></span><span class="bone line gap"></span><span class="bone line w90"></span><span class="bone line w75"></span><span class="bone line w40"></span></div>
+    } @else if (total() === 0 && !active().length) {
+      <div class="empty">
+        @if (store.canEdit()) {
+          <h2>{{ folder() ? 'Write the first note in ' + folder()!.name : 'Write your first note' }}</h2><p>It opens here with a live preview beside it, and saves by itself.</p>
+          <button type="button" class="btn btn-main" [attr.aria-busy]="store.creating()" (click)="store.newNote()"><svg class="icon"><use href="#i-plus" /></svg>New note</button>
+        } @else { <h2>Nothing to read yet</h2><p>Notes that people write in this workspace show here.</p> }
+      </div>
+    }
+  </section>
+
+  @if (inlineLinks()) {
+    <aside aria-label="Links and details"><div class="links-head"><h2>Links</h2><button type="button" class="tool" aria-label="Close links" data-tip="Close links" (click)="toggleLinks()"><svg class="icon"><use href="#i-x" /></svg></button></div><app-backlinks-panel [note]="note()!" (open)="go($event)" /></aside>
+  }
+</div>
+
+@if (showLinks() && note() && !inlineLinks()) {
+  <app-drawer #links heading="Links" (closed)="showLinks.set(false)"><app-backlinks-panel [note]="note()!" (open)="links.close(); go($event)" /></app-drawer>
+}
+@if (showHistory() && note()) {
+  <app-revision-history-drawer [note]="note()!" [canEdit]="store.canEdit()" (closed)="showHistory.set(false)" />
+}

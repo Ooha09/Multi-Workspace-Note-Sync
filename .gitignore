@@ -1,0 +1,31 @@
+# .NET build output
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+.vs/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+
+# Local settings and secrets: keep real keys and passwords out of the repository
+appsettings.Local.json
+database/seed.local.sql
+/NoteSync-*.zip
+/NoteSync-*/
+*.env
+.env*
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Original local recordings and screenshots are private.
+/docs/demo.mp4
+/docs/screenshots/

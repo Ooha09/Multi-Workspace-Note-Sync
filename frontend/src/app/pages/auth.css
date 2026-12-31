@@ -1,0 +1,8 @@
+h1 { margin: 0; font-size: 2rem; }
+.sub { margin: .5rem 0 2rem; color: var(--ink-2); }
+form { display: grid; gap: 1.125rem; }
+form > .btn { margin-top: .5rem; min-height: 3rem; }
+.callout { margin-bottom: 1.25rem; padding: .875rem 1rem; }
+.other { margin: 1.75rem 0 0; text-align: center; color: var(--ink-2); font-size: .9375rem; }
+.other a { font-weight: 600; text-decoration: none; padding: .75rem .25rem; }
+@media (hover: hover) { .other a:hover { text-decoration: underline; text-underline-offset: .2em; } }
