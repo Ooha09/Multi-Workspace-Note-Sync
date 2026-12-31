@@ -13,9 +13,13 @@ When two devices change the same note, the app shows both versions instead of qu
 | Security | JWT bearer tokens, BCrypt password hashes, role and per-workspace permission checks, sanitized HTML |
 | Docs | Swagger UI with a JWT "Authorize" button |
 
-![Notes screen: menu with folders, note list, and the editor beside its live preview](docs/public/editor.png)
+## Demo
 
-[Try the demo walkthrough](#demo-walkthrough)
+[![Watch the NoteSync demo. The editor shows Markdown beside a live preview.](docs/public/editor.png)](https://raw.githubusercontent.com/Ooha09/Multi-Workspace-Note-Sync/main/docs/public/demo.mp4)
+
+**[Watch the demo (1:40)](https://raw.githubusercontent.com/Ooha09/Multi-Workspace-Note-Sync/main/docs/public/demo.mp4)** · [Follow the written walkthrough](#demo-walkthrough)
+
+See how to link notes, edit offline, and resolve conflicting changes when you reconnect.
 
 ## Contents
 
