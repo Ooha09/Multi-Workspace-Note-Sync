@@ -1,0 +1,13 @@
+**
+!frontend/
+!frontend/**
+!backend/
+!backend/NoteSync.Api/
+!backend/NoteSync.Api/**
+**/bin
+**/obj
+**/dist
+**/.angular
+**/node_modules
+**/appsettings.*.json
+**/.env*

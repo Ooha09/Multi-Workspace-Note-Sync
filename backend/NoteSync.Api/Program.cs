@@ -139,11 +139,18 @@ else
     app.UseHsts();
     app.UseHttpsRedirection();
 }
+var serveFrontend = File.Exists(Path.Combine(app.Environment.ContentRootPath, "wwwroot", "index.html"));
+if (serveFrontend) app.UseStaticFiles();
 app.UseCors();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+if (serveFrontend)
+{
+    app.MapFallback("/api/{**path}", () => Results.NotFound());
+    app.MapFallbackToFile("index.html");
+}
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
